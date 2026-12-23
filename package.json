@@ -1,0 +1,8 @@
+{
+  "name": "dreep",
+  "version": "0.2.0",
+  "description": "Copilote pour vendeurs Vinted : annonces, messages et stock. Ne se connecte jamais à Vinted.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "private": true
+}

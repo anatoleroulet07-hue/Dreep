@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'" />
+  <title>Dreep</title>
+  <meta name="theme-color" content="#8fe0b0" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><img src="/logo.svg" alt="Dreep" /></div>
+    <nav>
+      <button class="nav-btn active" data-view="annonces">Annonces</button>
+      <button class="nav-btn" data-view="photos">Photos</button>
+      <button class="nav-btn" data-view="messages">Messages</button>
+      <button class="nav-btn" data-view="stock">Stock</button>
+    </nav>
+    <button class="nav-btn settings" data-view="reglages">Réglages</button>
+  </aside>
+
+  <main>
+    <!-- ANNONCES -->
+    <section id="view-annonces" class="view active">
+      <h1>Générateur d'annonces</h1>
+      <p class="hint">Ajoute tes photos : l'IA repère les caractéristiques de l'article et te les propose dans des cases « Suggéré ». Choisis ensuite tes options, puis génère l'annonce et copie-la dans Vinted.</p>
+
+      <div id="dropzone" class="dropzone">
+        <p>Glisse jusqu'à 5 photos ici<br /><span>ou clique pour les choisir</span></p>
+        <input id="file-input" type="file" accept="image/*" multiple hidden />
+      </div>
+      <div id="previews" class="previews"></div>
+
+      <p id="analysis-status" class="status"></p>
+
+      <div class="listing-form">
+        <div class="field full">
+          <span class="field-label">Catégorie</span>
+          <div id="cat-selects" class="cat-row"></div>
+          <div id="sg-category" class="suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label for="f-brand">Marque</label>
+          <input id="f-brand" list="brand-list" placeholder="Tape pour chercher…" autocomplete="off" />
+          <datalist id="brand-list"></datalist>
+          <div id="sg-brand" class="suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label for="f-size">Taille</label>
+          <select id="f-size"></select>
+          <div id="sg-size" class="suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label for="f-condition">État</label>
+          <select id="f-condition"></select>
+          <div id="sg-condition" class="suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label for="f-color">Couleur</label>
+          <select id="f-color"></select>
+          <div id="sg-color" class="suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label for="f-color2">2e couleur (facultatif)</label>
+          <select id="f-color2"></select>
+        </div>
+        <div class="field">
+          <label for="f-material">Matière (facultatif)</label>
+          <select id="f-material"></select>
+          <div id="sg-material" class="suggest hidden"></div>
+        </div>
+        <div class="field full">
+          <label for="f-notes">Remarques (défauts, mesures…)</label>
+          <input id="f-notes" placeholder="ex : petite tache discrète sur la manche" />
+        </div>
+      </div>
+
+      <div class="field full style-block">
+        <span class="field-label">Style d'écriture de l'annonce</span>
+        <div id="style-inline"></div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-generate" class="primary">Générer l'annonce avec l'IA</button>
+        <button id="btn-template" class="secondary">Modèle simple (sans IA)</button>
+      </div>
+      <p id="listing-status" class="status"></p>
+
+      <div id="listing-result" class="result hidden">
+        <div class="result-block">
+          <div class="result-head"><h3>Titre</h3><button class="copy" data-target="r-title">Copier</button></div>
+          <div id="r-title" class="result-text"></div>
+        </div>
+        <div class="result-block">
+          <div class="result-head"><h3>Description</h3><button class="copy" data-target="r-desc">Copier</button></div>
+          <div id="r-desc" class="result-text pre"></div>
+        </div>
+        <div class="result-block">
+          <div class="result-head"><h3>Catégorie suggérée</h3></div>
+          <div id="r-cat" class="result-text"></div>
+        </div>
+        <div class="result-block">
+          <div class="result-head"><h3>Mots-clés</h3><button class="copy" data-target="r-tags">Copier</button></div>
+          <div id="r-tags" class="result-text"></div>
+        </div>
+        <div id="r-check-block" class="result-block warn hidden">
+          <div class="result-head"><h3>À vérifier avant de publier</h3></div>
+          <ul id="r-check"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHOTOS -->
+    <section id="view-photos" class="view">
+      <h1>Retouche photo</h1>
+      <p class="hint">Bientôt : fond propre, luminosité et recadrage homogène pour toutes tes photos. Cette section sera la prochaine étape.</p>
+      <div class="soon">À venir</div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section id="view-messages" class="view">
+      <h1>Assistant de messages</h1>
+      <p class="hint">Colle le message d'un acheteur : l'IA te propose trois réponses. Tu choisis, tu adaptes, tu envoies toi-même sur Vinted.</p>
+      <label class="block">Message de l'acheteur
+        <textarea id="m-message" rows="4" placeholder="ex : Bonjour, vous pouvez faire 10 € ?"></textarea>
+      </label>
+      <label class="block">Contexte (facultatif)
+        <input id="m-context" placeholder="ex : prix 18 €, je peux descendre à 15 € minimum, envoi Mondial Relay" />
+      </label>
+      <div class="actions">
+        <button id="btn-reply" class="primary">Proposer des réponses</button>
+      </div>
+      <p id="reply-status" class="status"></p>
+      <div id="reply-result" class="result"></div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="view-stock" class="view">
+      <h1>Suivi de stock et de marge</h1>
+      <p class="hint">Tes données restent sur ton ordinateur.</p>
+
+      <div class="form-grid stock-form">
+        <label>Article<input id="s-name" placeholder="ex : veste en jean Levi's M" /></label>
+        <label>Prix d'achat (€)<input id="s-buy" type="number" min="0" step="0.01" /></label>
+        <label>Prix de vente visé (€)<input id="s-sell" type="number" min="0" step="0.01" /></label>
+        <div class="align-end"><button id="btn-add-stock" class="primary">Ajouter</button></div>
+      </div>
+
+      <div class="totals" id="totals"></div>
+
+      <table class="table">
+        <thead>
+          <tr><th>Article</th><th>Achat</th><th>Vente</th><th>Marge</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody id="stock-body"></tbody>
+      </table>
+      <p id="stock-empty" class="hint">Aucun article pour le moment.</p>
+    </section>
+
+    <!-- RÉGLAGES -->
+    <section id="view-reglages" class="view">
+      <h1>Réglages</h1>
+      <p class="hint">Pour utiliser l'IA pendant les tests, entre une clé d'API : Google Gemini (gratuite, aistudio.google.com/apikey, elle commence par AIza ou AQ.) ou Claude (console.anthropic.com, elle commence par sk-ant-). Elle est enregistrée uniquement sur cet ordinateur, dans le dossier du projet. Dans la version en ligne pour tous les utilisateurs, la clé sera gérée par le serveur et personne n'aura rien à saisir.</p>
+      <label class="block">Clé d'API
+        <input id="key-input" type="password" placeholder="Colle ta clé ici" autocomplete="off" />
+      </label>
+      <div class="actions">
+        <button id="btn-save-key" class="primary">Enregistrer</button>
+        <button id="btn-remove-key" class="secondary">Supprimer la clé</button>
+      </div>
+      <p id="key-status" class="status"></p>
+    </section>
+  </main>
+
+
+  <!-- Écran de bienvenue (première visite) -->
+  <div id="welcome" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="modal">
+      <img src="/logo.svg" alt="" class="modal-logo" />
+      <h2 id="welcome-title">Bienvenue sur Dreep !</h2>
+      <p class="hint">Comment veux-tu que tes annonces soient écrites ?</p>
+      <div id="style-welcome"></div>
+      <div class="preview-box">
+        <div class="preview-label">Aperçu</div>
+        <div id="style-preview" class="preview-text"></div>
+      </div>
+      <button id="btn-welcome" class="primary">C'est parti</button>
+      <p class="hint small">Tu pourras changer ce style à tout moment dans la page Annonces.</p>
+    </div>
+  </div>
+
+  <script src="/vinted-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
